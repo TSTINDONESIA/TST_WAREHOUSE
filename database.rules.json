@@ -147,6 +147,43 @@
           ".validate": "newData.isString()&&newData.val().length<=1000"
         }
       }
+    },
+    "absensi": {
+      "kantor": {
+        ".read": "auth!=null&&root.child('users/'+auth.uid+'/aktif').val()===true",
+        ".write": "root.child('users/'+auth.uid+'/role').val()==='admin'&&root.child('users/'+auth.uid+'/aktif').val()===true"
+      },
+      "catatan": {
+        ".read": "root.child('users/'+auth.uid+'/role').val()==='admin'&&root.child('users/'+auth.uid+'/aktif').val()===true",
+        "$uid": {
+          ".read": "auth!=null&&auth.uid===$uid&&root.child('users/'+auth.uid+'/aktif').val()===true"
+        }
+      },
+      "log": {
+        ".read": "root.child('users/'+auth.uid+'/role').val()==='admin'&&root.child('users/'+auth.uid+'/aktif').val()===true"
+      },
+      "libur": {
+        ".read": "auth!=null&&root.child('users/'+auth.uid+'/aktif').val()===true",
+        ".write": "root.child('users/'+auth.uid+'/role').val()==='admin'&&root.child('users/'+auth.uid+'/aktif').val()===true"
+      },
+      "perangkat": {
+        ".read": "root.child('users/'+auth.uid+'/role').val()==='admin'&&root.child('users/'+auth.uid+'/aktif').val()===true",
+        ".write": "root.child('users/'+auth.uid+'/role').val()==='admin'&&root.child('users/'+auth.uid+'/aktif').val()===true"
+      },
+      "izin": {
+        ".read": "root.child('users/'+auth.uid+'/role').val()==='admin'&&root.child('users/'+auth.uid+'/aktif').val()===true",
+        "$uid": {
+          ".read": "auth!=null&&auth.uid===$uid&&root.child('users/'+auth.uid+'/aktif').val()===true",
+          "$id": {
+            ".write": "(root.child('users/'+auth.uid+'/role').val()==='admin'&&root.child('users/'+auth.uid+'/aktif').val()===true)||(auth!=null&&auth.uid===$uid&&root.child('users/'+auth.uid+'/aktif').val()===true&&!data.exists())",
+            ".validate": "newData.hasChildren(['jenis','mulai','selesai','alasan','status'])&&((root.child('users/'+auth.uid+'/role').val()==='admin'&&root.child('users/'+auth.uid+'/aktif').val()===true)||newData.child('status').val()==='menunggu')"
+          }
+        }
+      }
+    },
+    "absensiRahasia": {
+      ".read": false,
+      ".write": false
     }
   }
 }

@@ -92,3 +92,5 @@ export const hapusPengguna = onCall(callOpt, async (req) => {
   await audit(admin, 'hapus_user', `${p?.nama || uid} ${p?.email || ''}`);
   return { ok: true };
 });
+
+export { qrAbsen, absen } from './absensi.js';

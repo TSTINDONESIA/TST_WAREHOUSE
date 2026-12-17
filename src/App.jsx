@@ -20,9 +20,13 @@ import Password from './pages/Password.jsx';
 import Daftar from './pages/Daftar.jsx';
 import Perbaikan from './pages/Perbaikan.jsx';
 import SuratJalan from './pages/SuratJalan.jsx';
+import Absensi from './pages/Absensi.jsx';
+import AbsensiAdmin from './pages/AbsensiAdmin.jsx';
 import Notifikasi, { Bell, NotifBridge } from './Notif.jsx';
 
 const TITLES = {
+  '/absensi': ['Absensi', 'Scan QR kantor untuk masuk dan pulang.'],
+  '/kelola-absensi': ['Kelola absensi', 'QR dinamis, lokasi kantor, dan rekap harian.'],
   '/dashboard': ['Dashboard', 'Ringkasan aktivitas operasional hari ini.'],
   '/event': ['Tugas', 'Event, teknisi, dan alat yang harus disiapkan.'],
   '/stok': ['Stok gudang', 'Berapa alat stand by, keluar, dan rusak.'],
@@ -83,6 +87,8 @@ export default function App() {
   const tgl = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const items = [
     ['/dashboard', 'Dashboard', 'home', true],
+    ['/absensi', 'Absensi', 'calendar', true],
+    ['/kelola-absensi', 'Kelola Absensi', 'chart', role === 'admin'],
     ['/event', 'Event & Tugas', 'calendar', !mnt],
     ['/scan', 'Cek Unit', 'qr', mnt],
     ['/stok', 'Stok Gudang', 'warehouse', staff],
@@ -138,6 +144,8 @@ export default function App() {
             {!mnt && <Route path="/event" element={<Events />} />}
             {!mnt && <Route path="/event/:id" element={<EventDetail />} />}
             {!mnt && <Route path="/surat-jalan/:id" element={<SuratJalan />} />}
+            <Route path="/absensi" element={<Absensi />} />
+            {role === 'admin' && <Route path="/kelola-absensi" element={<AbsensiAdmin />} />}
             <Route path="/password" element={<Password />} />
             <Route path="/notifikasi" element={<Notifikasi />} />
             {staff && <Route path="/stok" element={<Stok />} />}
