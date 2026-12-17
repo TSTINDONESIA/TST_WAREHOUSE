@@ -156,11 +156,32 @@
       "catatan": {
         ".read": "root.child('users/'+auth.uid+'/role').val()==='admin'&&root.child('users/'+auth.uid+'/aktif').val()===true",
         "$uid": {
-          ".read": "auth!=null&&auth.uid===$uid&&root.child('users/'+auth.uid+'/aktif').val()===true"
+          ".read": "auth!=null&&auth.uid===$uid&&root.child('users/'+auth.uid+'/aktif').val()===true",
+          "$tgl": {
+            "nama": {
+              ".write": "auth!=null&&auth.uid===$uid&&root.child('users/'+auth.uid+'/aktif').val()===true&&!data.exists()",
+              ".validate": "newData.val()===root.child('users/'+$uid+'/nama').val()"
+            },
+            "masuk": {
+              ".write": "auth!=null&&auth.uid===$uid&&root.child('users/'+auth.uid+'/aktif').val()===true&&!data.exists()",
+              ".validate": "newData.hasChildren(['waktu','kantorId','kantor','token','lat','lng','akurasi','jarak'])&&newData.child('waktu').val()===now&&root.child('absensi/kantor/'+newData.child('kantorId').val()).child('aktif').val()===true&&newData.child('kantor').val()===root.child('absensi/kantor/'+newData.child('kantorId').val()).child('nama').val()&&(!root.child('users/'+$uid+'/kantorId').exists()||root.child('users/'+$uid+'/kantorId').val()===newData.child('kantorId').val())&&((newData.child('token').val()===root.child('absensi/qr/'+newData.child('kantorId').val()).child('token').val()&&now-root.child('absensi/qr/'+newData.child('kantorId').val()).child('waktu').val()<=root.child('absensi/kantor/'+newData.child('kantorId').val()).child('ttl').val()*1000)||(newData.child('token').val()===root.child('absensi/qr/'+newData.child('kantorId').val()).child('lama').val()&&now-root.child('absensi/qr/'+newData.child('kantorId').val()).child('lamaWaktu').val()<=root.child('absensi/kantor/'+newData.child('kantorId').val()).child('ttl').val()*2000))&&newData.child('lat').isNumber()&&newData.child('lng').isNumber()&&newData.child('akurasi').isNumber()&&newData.child('jarak').isNumber()&&newData.child('akurasi').val()<=root.child('absensi/kantor/'+newData.child('kantorId').val()).child('akurasiMaks').val()+0.5&&((newData.child('lat').val()-root.child('absensi/kantor/'+newData.child('kantorId').val()).child('lat').val())*111320)*((newData.child('lat').val()-root.child('absensi/kantor/'+newData.child('kantorId').val()).child('lat').val())*111320)+((newData.child('lng').val()-root.child('absensi/kantor/'+newData.child('kantorId').val()).child('lng').val())*111320)*((newData.child('lng').val()-root.child('absensi/kantor/'+newData.child('kantorId').val()).child('lng').val())*111320)<=(root.child('absensi/kantor/'+newData.child('kantorId').val()).child('radius').val()*1.02)*(root.child('absensi/kantor/'+newData.child('kantorId').val()).child('radius').val()*1.02)&&((root.child('absensi/kantor/'+newData.child('kantorId').val()).child('wajibApk').val()!==true&&!newData.child('perangkat').exists())||newData.child('perangkat').val()===root.child('absensi/perangkat/'+$uid).val())&&root.child('absensi/qr/'+newData.child('kantorId').val()).child('tanggal').val()===$tgl"
+            },
+            "pulang": {
+              ".write": "auth!=null&&auth.uid===$uid&&root.child('users/'+auth.uid+'/aktif').val()===true&&!data.exists()",
+              ".validate": "newData.hasChildren(['waktu','kantorId','kantor','token','lat','lng','akurasi','jarak'])&&newData.child('waktu').val()===now&&root.child('absensi/kantor/'+newData.child('kantorId').val()).child('aktif').val()===true&&newData.child('kantor').val()===root.child('absensi/kantor/'+newData.child('kantorId').val()).child('nama').val()&&(!root.child('users/'+$uid+'/kantorId').exists()||root.child('users/'+$uid+'/kantorId').val()===newData.child('kantorId').val())&&((newData.child('token').val()===root.child('absensi/qr/'+newData.child('kantorId').val()).child('token').val()&&now-root.child('absensi/qr/'+newData.child('kantorId').val()).child('waktu').val()<=root.child('absensi/kantor/'+newData.child('kantorId').val()).child('ttl').val()*1000)||(newData.child('token').val()===root.child('absensi/qr/'+newData.child('kantorId').val()).child('lama').val()&&now-root.child('absensi/qr/'+newData.child('kantorId').val()).child('lamaWaktu').val()<=root.child('absensi/kantor/'+newData.child('kantorId').val()).child('ttl').val()*2000))&&newData.child('lat').isNumber()&&newData.child('lng').isNumber()&&newData.child('akurasi').isNumber()&&newData.child('jarak').isNumber()&&newData.child('akurasi').val()<=root.child('absensi/kantor/'+newData.child('kantorId').val()).child('akurasiMaks').val()+0.5&&((newData.child('lat').val()-root.child('absensi/kantor/'+newData.child('kantorId').val()).child('lat').val())*111320)*((newData.child('lat').val()-root.child('absensi/kantor/'+newData.child('kantorId').val()).child('lat').val())*111320)+((newData.child('lng').val()-root.child('absensi/kantor/'+newData.child('kantorId').val()).child('lng').val())*111320)*((newData.child('lng').val()-root.child('absensi/kantor/'+newData.child('kantorId').val()).child('lng').val())*111320)<=(root.child('absensi/kantor/'+newData.child('kantorId').val()).child('radius').val()*1.02)*(root.child('absensi/kantor/'+newData.child('kantorId').val()).child('radius').val()*1.02)&&((root.child('absensi/kantor/'+newData.child('kantorId').val()).child('wajibApk').val()!==true&&!newData.child('perangkat').exists())||newData.child('perangkat').val()===root.child('absensi/perangkat/'+$uid).val())&&data.parent().child('masuk').exists()&&now-data.parent().child('masuk/waktu').val()<=86400000"
+            },
+            "$lain": {
+              ".validate": false
+            }
+          }
         }
       },
       "log": {
-        ".read": "root.child('users/'+auth.uid+'/role').val()==='admin'&&root.child('users/'+auth.uid+'/aktif').val()===true"
+        ".read": "root.child('users/'+auth.uid+'/role').val()==='admin'&&root.child('users/'+auth.uid+'/aktif').val()===true",
+        "$id": {
+          ".write": "!data.exists()&&auth!=null&&root.child('users/'+auth.uid+'/aktif').val()===true",
+          ".validate": "newData.child('uid').val()===auth.uid&&newData.child('waktu').val()===now&&newData.child('alasan').isString()&&newData.child('alasan').val().length<=300"
+        }
       },
       "libur": {
         ".read": "auth!=null&&root.child('users/'+auth.uid+'/aktif').val()===true",
@@ -168,7 +189,12 @@
       },
       "perangkat": {
         ".read": "root.child('users/'+auth.uid+'/role').val()==='admin'&&root.child('users/'+auth.uid+'/aktif').val()===true",
-        ".write": "root.child('users/'+auth.uid+'/role').val()==='admin'&&root.child('users/'+auth.uid+'/aktif').val()===true"
+        ".write": "root.child('users/'+auth.uid+'/role').val()==='admin'&&root.child('users/'+auth.uid+'/aktif').val()===true",
+        "$uid": {
+          ".read": "auth!=null&&auth.uid===$uid&&root.child('users/'+auth.uid+'/aktif').val()===true",
+          ".write": "auth!=null&&auth.uid===$uid&&root.child('users/'+auth.uid+'/aktif').val()===true&&!data.exists()",
+          ".validate": "newData.isString()&&newData.val().length<=100"
+        }
       },
       "izin": {
         ".read": "root.child('users/'+auth.uid+'/role').val()==='admin'&&root.child('users/'+auth.uid+'/aktif').val()===true",
@@ -179,6 +205,10 @@
             ".validate": "newData.hasChildren(['jenis','mulai','selesai','alasan','status'])&&((root.child('users/'+auth.uid+'/role').val()==='admin'&&root.child('users/'+auth.uid+'/aktif').val()===true)||newData.child('status').val()==='menunggu')"
           }
         }
+      },
+      "qr": {
+        ".read": "root.child('users/'+auth.uid+'/role').val()==='admin'&&root.child('users/'+auth.uid+'/aktif').val()===true",
+        ".write": "root.child('users/'+auth.uid+'/role').val()==='admin'&&root.child('users/'+auth.uid+'/aktif').val()===true"
       }
     },
     "absensiRahasia": {
