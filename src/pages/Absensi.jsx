@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Capacitor, registerPlugin } from '@capacitor/core';
-import { httpsCallable } from 'firebase/functions';
-import { auth, fn } from '../firebase.js';
+import { auth } from '../firebase.js';
+import { absen } from '../absen.js';
 import { useAuth } from '../AuthContext.jsx';
 import { useVal, list, fmt, fmtDate } from '../util.js';
 import { bunyi, unlockBeep } from '../sound.js';
@@ -46,7 +46,7 @@ export default function Absensi() {
     setJenis(null); bunyi.scan(); setMsg({ text: 'Memeriksa lokasi…' });
     try {
       const sampel = await ambilLokasi();
-      const { data: d } = await httpsCallable(fn, 'absen')({ token, sampel, jenis: j, hp: sampel.find((s) => s.mock) || sampel[sampel.length - 1] });
+      const d = await absen({ uid: auth.currentUser.uid, profile, qr: token, sampel, jenis: j, hp: sampel.find((s) => s.mock) || sampel[sampel.length - 1] });
       setMsg({ text: `Check-${j === 'masuk' ? 'in' : 'out'} berhasil: ${d.nama}, ${fmt(d.waktu)}, ${d.kantor}. Jarak ${d.jarak} m, akurasi ${d.akurasi} m. ID ${d.id}` });
     } catch (e) {
       bunyi.gagal();

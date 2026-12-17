@@ -1,11 +1,24 @@
 import { useState } from 'react';
-import { ref, update, get } from 'firebase/database';
-import { sendPasswordResetEmail } from 'firebase/auth';
-import { httpsCallable } from 'firebase/functions';
-import { db, auth, fn } from '../firebase.js';
+import { ref, set, update, get, remove } from 'firebase/database';
+import { initializeApp, deleteApp } from 'firebase/app';
+import { getAuth, createUserWithEmailAndPassword, sendPasswordResetEmail, inMemoryPersistence, setPersistence, deleteUser } from 'firebase/auth';
+import cfg from '../firebaseConfig.js';
+import { db, auth } from '../firebase.js';
 import { useAuth } from '../AuthContext.jsx';
 import { useVal, list, audit } from '../util.js';
 import { Loading } from '../components.jsx';
+
+// Akun dibuat lewat app Firebase kedua, supaya sesi login admin tidak tergantikan.
+async function buatAkun({ password, ...data }) {
+  const app = initializeApp(cfg, 'buat-akun-' + Date.now());
+  try {
+    const a = getAuth(app);
+    await setPersistence(a, inMemoryPersistence);
+    const { user } = await createUserWithEmailAndPassword(a, data.email, password);
+    try { await set(ref(db, 'users/' + user.uid), { ...data, aktif: true, wajibGanti: true }); }
+    catch (e) { await deleteUser(user); throw e; }
+  } finally { await deleteApp(app); }
+}
 
 export default function Users() {
   const { profile } = useAuth();
@@ -22,16 +35,17 @@ export default function Users() {
   async function hapus(u) {
     setMsg('');
     if (u.id === profile.uid) return;
-    if (!confirm(`Hapus pengguna "${u.nama}" (${u.email})?\n\nAkun login ikut dihapus dan tidak bisa dibatalkan.`)) return;
+    if (!confirm(`Hapus pengguna "${u.nama}" (${u.email})?\n\nAkses aplikasinya dicabut. Akun login-nya hapus manual di Firebase Console → Authentication.`)) return;
     try {
-      await httpsCallable(fn, 'hapusPengguna')({ uid: u.id });
+      await remove(ref(db, 'users/' + u.id));
+      audit(profile.uid, 'hapus_user', u.email).catch(() => {});
       setMsg(`Pengguna ${u.nama} berhasil dihapus.`);
     } catch (e) { setMsg(e.message); }
   }
   async function add(e) {
     e.preventDefault(); setBusy(true); setMsg('');
     try {
-      await httpsCallable(fn, 'buatPengguna')({ nama: f.nama.trim(), email: f.email.trim(), password: f.password, role: f.role });
+      await buatAkun({ nama: f.nama.trim(), email: f.email.trim(), password: f.password, role: f.role });
       setF({ nama: '', email: '', password: '', role: 'teknisi' });
       setMsg('Pengguna berhasil dibuat.');
     } catch (x) { setMsg(x.message); }

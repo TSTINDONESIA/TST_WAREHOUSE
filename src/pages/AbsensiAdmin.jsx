@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ref, push, set } from 'firebase/database';
-import { httpsCallable } from 'firebase/functions';
-import { db, fn } from '../firebase.js';
+import { db } from '../firebase.js';
+import { buatQr } from '../absen.js';
 import { useVal, list, today, fmt, audit } from '../util.js';
 import { useAuth } from '../AuthContext.jsx';
 import { QR } from '../components.jsx';
@@ -13,24 +13,24 @@ const KOSONG = { nama: '', alamat: '', lat: '', lng: '', radius: 50, akurasiMaks
 const LABEL = { nama: 'Nama kantor', alamat: 'Alamat', lat: 'Latitude', lng: 'Longitude', radius: 'Radius (m)', akurasiMaks: 'Akurasi maks (m)', ttl: 'Umur QR (detik)' };
 const ANGKA = ['lat', 'lng', 'radius', 'akurasiMaks', 'ttl'];
 
-function QrLayar({ kantorId }) {
+function QrLayar({ kantorId, ttl }) {
   const [token, setToken] = useState('');
   const [err, setErr] = useState('');
   useEffect(() => {
-    let t, mati = false;
+    let t, mati = false, lama;
     setToken('');
     const muat = async () => {
       let tunggu = 5;
       try {
-        const { data } = await httpsCallable(fn, 'qrAbsen')({ kantorId });
+        lama = await buatQr(kantorId, lama);
         if (mati) return;
-        setToken(data.token); setErr(''); tunggu = Math.max(5, data.ttl - 5);
+        setToken(lama.teks); setErr(''); tunggu = Math.max(5, ttl - 5);
       } catch (e) { if (mati) return; setToken(''); setErr(e.message); }
       t = setTimeout(muat, tunggu * 1000);
     };
     muat();
     return () => { mati = true; clearTimeout(t); };
-  }, [kantorId]);
+  }, [kantorId, ttl]);
   return <div className="card">{token ? <QR text={token} size={300} /> : <p>{err || 'Membuat QR…'}</p>}</div>;
 }
 
@@ -71,7 +71,7 @@ export default function AbsensiAdmin() {
         {kantor.map((k) => <span key={k.id}><button className="ghost" onClick={() => setForm({ ...KOSONG, ...k })}>Ubah {k.nama}</button>{k.aktif && <button onClick={() => setTampil(k.id)}>QR</button>}</span>)}
         <button className="dark" onClick={() => setForm({ ...KOSONG })}>Tambah kantor</button>
       </div>
-      {tampil && <QrLayar kantorId={tampil} />}
+      {tampil && <QrLayar key={tampil} kantorId={tampil} ttl={kantor.find((k) => k.id === tampil)?.ttl || 30} />}
       {form && (
         <form className="card" onSubmit={simpan}>
           {Object.entries(LABEL).map(([k, l]) => <label key={k}>{l}<input required={k !== 'alamat'} type={ANGKA.includes(k) ? 'number' : 'text'} step="any" value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} /></label>)}
