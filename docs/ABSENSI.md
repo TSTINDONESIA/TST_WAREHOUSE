@@ -1,7 +1,7 @@
 # Panduan Absensi
 
 ## Pasang
-1. `firebase deploy --only functions,database`, lalu deploy web.
+1. Paket Spark cukup: publish `database.rules.json` di Console, lalu deploy web. Folder `functions/` tidak dipakai absensi dan akun (jangan di-deploy; rules absensi mengandalkan `src/absen.js`).
 2. GitHub > Actions > Build APK > Run workflow. Unduh artifact `tst-apk`.
 
 ## Keystore release (sekali saja; simpan cadangannya, jangan di repo)
